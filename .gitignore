@@ -1,0 +1,10 @@
+.venv/
+.tools/
+data/
+lab/
+batches/
+exports/
+failures/
+samples/
+__pycache__/
+.pytest_cache/

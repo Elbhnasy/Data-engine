@@ -1,0 +1,7 @@
+fiftyone
+opencv-python-headless
+scikit-learn
+pytest
+duckdb
+dvc
+cvat-sdk==2.87.0

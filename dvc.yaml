@@ -1,0 +1,17 @@
+stages:
+  validate:
+    cmd: python gate.py validate
+    deps: [gate.py, formats.py, classes.json, manifest.csv, inputs/labels.json]
+    outs: [build/valid.json]
+  split:
+    cmd: python gate.py split
+    deps: [gate.py, splits.json, build/valid.json]
+    outs: [build/checked.json]
+  export:
+    cmd: python gate.py export
+    deps: [gate.py, formats.py, manifest.csv, build/checked.json]
+    outs: [build/yolo]
+  report:
+    cmd: python gate.py report
+    deps: [gate.py, build/checked.json, build/yolo]
+    outs: [build/report.json]
