@@ -1,6 +1,8 @@
 """python check.py 3   -> is day 3 finished?        python check.py   -> all days"""
-import subprocess, sys
+import subprocess
+import sys
 from pathlib import Path
+
 from lib import read_coco, read_csv, read_json
 
 DAYS = {}
@@ -30,7 +32,7 @@ def full_rows(path, columns, at_least):
 
 
 def pytest(file):
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", file], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", file], check=False, capture_output=True, text=True)
     need(r.returncode == 0, f"{file} fails. Run: pytest {file}")
 
 
@@ -131,7 +133,7 @@ def _():
 @day(14)
 def _():
     from release import verify
-    tags = subprocess.run(["git", "tag"], capture_output=True, text=True).stdout.split()
+    tags = subprocess.run(["git", "tag"], check=False, capture_output=True, text=True).stdout.split()
     need({"v1", "v2"} <= set(tags), "git tags v1 and v2 are needed")
     need(verify(), "release/ does not match its manifest")
 

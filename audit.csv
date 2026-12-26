@@ -1,0 +1,11 @@
+﻿image,decision,reason
+000008.jpg,ok,All visible persons are correctly detected
+000020.jpg,model_error,Model missed small pedestrians in the bottom-left corner at a confidence threshold of 0.5.
+000031.jpg,model_error,False positive: the model incorrectly detected the skier's hand as a separate person.
+000035.jpg,model_error,False positive: the model appears to have mistaken a vertical pole for a person.
+000089.jpg,ok,All visible persons are correctly detected
+000191.jpg,ok,All visible persons are correctly detected
+000192.jpg,needs_decision,Only a hand is visible. The annotation policy for isolated body parts needs clarification.
+000400.jpg,model_error,The model missed the horse and incorrectly detected the saddle as a handbag.
+000510.jpg,model_error,The model missed three annotated dogs and one small kite. Additional person and umbrella detections require verification.
+000591.jpg,model_error,The model incorrectly detected the numbered pool barrier as a boat. Additional vehicle detections require verification.

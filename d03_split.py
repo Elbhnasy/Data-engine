@@ -1,8 +1,10 @@
 """Day 3. find: list look-alike pairs   |   apply: write splits.json   |   video: the leakage demo"""
 import sys
 from pathlib import Path
+
 import numpy as np
 from PIL import Image
+
 from lib import IMAGES, read_csv, read_json, write_csv, write_json
 
 PAIRS = "near_pairs.csv"

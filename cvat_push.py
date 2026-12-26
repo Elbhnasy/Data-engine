@@ -4,8 +4,10 @@ python cvat_push.py work_b                          # with the model's boxes as 
 python cvat_push.py auto lab/auto_person.json       # with your own COCO file
 python cvat_push.py manual empty                    # no boxes, draw from zero
 """
-import os, sys
+import os
+import sys
 from pathlib import Path
+
 from lib import LAB, persons, read_json, write_coco, write_json
 
 HOST, LOG = os.environ.get("CVAT_HOST_URL", "http://localhost:8080"), Path("roundtrip.json")

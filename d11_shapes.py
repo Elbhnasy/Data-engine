@@ -2,6 +2,7 @@
 python d11_shapes.py exports/shapes.zip
 """
 import sys
+
 from lib import iou, read_coco
 
 total = 0

@@ -1,8 +1,11 @@
 """Day 1. Download 200 images, save plain files for the next days, open the app."""
-import shutil, sys
+import shutil
+import sys
 from pathlib import Path
+
 import fiftyone as fo
 import fiftyone.zoo as foz
+
 from lib import IMAGES, persons, write_csv, write_json
 
 if "quickstart" in fo.list_datasets():

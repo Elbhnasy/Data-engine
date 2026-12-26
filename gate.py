@@ -4,6 +4,7 @@ python gate.py validate | split | export | report        python gate.py break le
 import sys
 from collections import Counter
 from pathlib import Path
+
 from formats import check_box, to_lines
 from lib import read_csv, read_json, write_json
 

@@ -3,6 +3,7 @@ python d07_qa.py plant   exports/golden.zip             -> lab/golden_broken.jso
 python d07_qa.py compare exports/golden.zip OTHER       -> precision, recall, list of errors
 """
 import sys
+
 from lib import LAB, iou, match, persons, read_coco, write_coco, write_json
 
 

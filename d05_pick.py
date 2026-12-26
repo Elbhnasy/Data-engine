@@ -1,6 +1,7 @@
 """Day 5. Choose every image you will label in this project, once, and copy them to batches/."""
 import shutil
 from pathlib import Path
+
 from lib import IMAGES, persons, read_csv, read_json, rng, write_json
 
 if Path("batches.json").exists():

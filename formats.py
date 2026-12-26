@@ -41,6 +41,7 @@ def from_lines(lines, classes, width, height):
 
 if __name__ == "__main__":
     from PIL import Image
+
     from lib import IMAGES, draw, persons, read_json
     gt, worst = read_json("data/gt.json"), 0
     for n in read_json("batches.json")["golden"]:

@@ -1,7 +1,11 @@
 """Day 2. Usage: python d02_manifest.py [folder] [output.csv]   |   python d02_manifest.py --make-bad"""
-import hashlib, shutil, sys
+import hashlib
+import shutil
+import sys
 from pathlib import Path
+
 from PIL import Image
+
 from lib import IMAGES, LAB, read_json, write_csv
 
 FIELDS = ["source_id", "path", "sha256", "width", "height", "split", "status", "reason"]
@@ -21,7 +25,7 @@ def build(folder):
             with Image.open(p) as im:
                 im.load()
                 row["width"], row["height"] = im.size
-        except Exception as e:
+        except (OSError, EOFError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
             row.update(status="rejected", reason=f"corrupt: {type(e).__name__}")
         if row["status"] == "accepted" and sha in seen:
             row.update(status="rejected", reason=f"duplicate of {seen[sha]}")

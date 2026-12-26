@@ -1,5 +1,6 @@
 """Day 19. Where did every image end up? The numbers must add up to the original count."""
 from pathlib import Path
+
 from lib import draw, persons, read_csv, read_json, rng
 
 

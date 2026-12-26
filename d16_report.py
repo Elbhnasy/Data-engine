@@ -1,11 +1,12 @@
 """Day 16. Run every query in report.sql and write the numbers into batch-report.md."""
 import re
 from pathlib import Path
+
 import duckdb
 
 
 def tables(sql):
-    for title, query in re.findall(r"-- name: ([^\n]+)\n(.+?;)", sql, flags=re.S):
+    for title, query in re.findall(r"-- name: ([^\n]+)\n(.+?;)", sql, flags=re.DOTALL):
         cur = duckdb.execute(query)
         names = [c[0] for c in cur.description]
         rows = ["| " + " | ".join(names) + " |", "|" + " --- |" * len(names)]

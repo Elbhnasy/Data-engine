@@ -4,10 +4,12 @@ python d13_embed.py "person at night"
 """
 import sys
 from pathlib import Path
-import numpy as np
+
 import fiftyone as fo
 import fiftyone.brain as fob
 import fiftyone.zoo as foz
+import numpy as np
+
 from lib import read_json, write_json
 
 ds, dev = fo.load_dataset("quickstart"), set(read_json("splits.json")["dev"])

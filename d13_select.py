@@ -1,7 +1,9 @@
 """Day 13. python d13_select.py  -> selection.csv      python d13_select.py report"""
 import sys
 from pathlib import Path
+
 import numpy as np
+
 from lib import draw, persons, read_csv, read_json, rng, write_csv
 
 BUDGET, FIELDS = 15, ["image", "random", "diverse", "hard_mix", "difficulty", "confirmed_errors", "seconds"]

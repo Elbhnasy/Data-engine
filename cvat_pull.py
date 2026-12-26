@@ -3,6 +3,7 @@ python cvat_pull.py work_b
 """
 import sys
 from pathlib import Path
+
 from cvat_push import LOG, connect
 from lib import match, read_coco, read_csv, read_json, write_json
 

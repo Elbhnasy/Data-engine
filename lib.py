@@ -1,5 +1,8 @@
 """Shared helpers. Boxes are always [x, y, w, h] in pixels."""
-import csv, json, random, zipfile
+import csv
+import json
+import random
+import zipfile
 from pathlib import Path
 
 IMAGES = Path("data/images")

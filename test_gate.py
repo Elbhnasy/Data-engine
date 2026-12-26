@@ -1,4 +1,7 @@
-import copy, pytest
+import copy
+
+import pytest
+
 from gate import find_errors, find_leaks
 
 GOOD = {"classes": ["person"], "records": [

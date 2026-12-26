@@ -1,7 +1,9 @@
 """Day 14. python release.py v1 | v2 | verify"""
-import hashlib, sys
+import hashlib
+import sys
 from collections import Counter
 from pathlib import Path
+
 from lib import IMAGES, persons, read_csv, read_json, write_json
 
 LABELS, INFO = Path("release/labels.json"), Path("release/release-manifest.json")

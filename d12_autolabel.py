@@ -4,8 +4,10 @@ python d12_autolabel.py pedestrian 5
 """
 import sys
 from pathlib import Path
+
 import fiftyone as fo
 import fiftyone.zoo as foz
+
 from lib import read_json, write_coco
 
 word = sys.argv[1] if len(sys.argv) > 1 else "person"

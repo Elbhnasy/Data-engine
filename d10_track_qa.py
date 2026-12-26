@@ -1,8 +1,13 @@
 """Day 10. Read a CVAT 'MOT 1.1' export and list broken tracks and sudden jumps.
 python d10_track_qa.py exports/track.zip
 """
-import csv, io, sys, zipfile
+import csv
+import io
+import sys
+import zipfile
 from collections import defaultdict
+from itertools import pairwise
+
 from lib import iou, write_csv
 
 
@@ -21,7 +26,7 @@ def find(tracks, min_iou=0.3):
     rows = []
     for tid, boxes in sorted(tracks.items()):
         frames = sorted(boxes)
-        for a, b in zip(frames, frames[1:]):
+        for a, b in pairwise(frames):
             if b - a > 1:
                 rows.append({"track_id": tid, "frame": b, "problem": "gap", "detail": f"missing {b - a - 1} frames"})
             elif iou(boxes[a], boxes[b]) < min_iou:

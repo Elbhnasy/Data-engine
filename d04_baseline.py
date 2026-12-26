@@ -1,6 +1,7 @@
 """Day 4. Person only, fixed thresholds, one-to-one matching. Writes baseline.json and failures/."""
 import shutil
-from lib import draw, iou, match, persons, read_json, write_json
+
+from lib import draw, match, persons, read_json, write_json
 
 CONF, IOU, SMALL = 0.5, 0.5, 32 * 32  # SMALL: box area in pixels
 
@@ -13,7 +14,7 @@ def inside(pred, crowd):
 
 
 def evaluate(names, gt, pred):
-    t = dict(tp=0, fp=0, fn=0, ignored=0)
+    t = {"tp": 0, "fp": 0, "fn": 0, "ignored": 0}
     size = {"small": [0, 0], "other": [0, 0]}  # [found, total]
     fails = []
     for n in names:

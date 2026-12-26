@@ -1,6 +1,7 @@
 """Day 3. Copy 2 short clips from Quickstart Video and cut 5 frames from each."""
 import shutil
 from pathlib import Path
+
 import cv2
 
 

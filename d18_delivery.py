@@ -1,8 +1,9 @@
 """Day 18. A tiny delivery store, to break on purpose.
 python d18_delivery.py send [--fail-after 5]     python d18_delivery.py swap     python d18_delivery.py status
 """
-import sqlite3, sys
-from pathlib import Path
+import sqlite3
+import sys
+
 from lib import LAB, read_json
 
 LAB.mkdir(exist_ok=True)
