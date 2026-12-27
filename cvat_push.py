@@ -8,6 +8,7 @@ import os
 import sys
 from pathlib import Path
 
+from cvat_sdk.api_client.exceptions import NotFoundException
 from lib import LAB, persons, read_json, write_coco, write_json
 
 HOST, LOG = os.environ.get("CVAT_HOST_URL", "http://localhost:8080"), Path("roundtrip.json")
@@ -22,14 +23,14 @@ def connect():
 
 
 def push(client, batch, start_file=None):
-    from cvat_sdk import exceptions, models
+    from cvat_sdk import models
     log = read_json(LOG) if LOG.exists() else {}
     if batch in log:
         try:
             task = client.tasks.retrieve(log[batch]["task_id"])
             print(f"{batch}: already sent as task {task.id}, nothing created")
             return task.id
-        except exceptions.NotFoundException:
+        except NotFoundException:
             print(f"{batch}: old task was deleted, sending again")
     files = read_json("batches.json")[batch]
     empty = start_file == "empty"
