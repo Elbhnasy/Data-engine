@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from lib import read_coco, read_csv, read_json
+from pipeline.lib import read_coco, read_csv, read_json
 
 DAYS = {}
 
@@ -39,14 +39,14 @@ def pytest(file):
 @day(1)
 def _():
     ok = {"ok", "model_error", "label_suspect", "needs_decision"}
-    for r in full_rows("audit.csv", ["decision", "reason"], 10):
-        need(r["decision"].strip() in ok, f"audit.csv: '{r['decision']}' is not one of {sorted(ok)}")
+    for r in full_rows("records/audit.csv", ["decision", "reason"], 10):
+        need(r["decision"].strip() in ok, f"records/audit.csv: '{r['decision']}' is not one of {sorted(ok)}")
 
 
 @day(2)
 def _():
-    rows = read_csv("manifest.csv")
-    need(len(rows) == len({r["source_id"] for r in rows}) == 200, "manifest.csv must have 200 different ids")
+    rows = read_csv("records/manifest.csv")
+    need(len(rows) == len({r["source_id"] for r in rows}) == 200, "records/manifest.csv must have 200 different ids")
     need(Path("lab/run1.csv").read_bytes() == Path("lab/run2.csv").read_bytes(), "run1 and run2 are different")
     need(sum(r["status"] == "rejected" for r in read_csv("lab/run1.csv")) == 2, "the bad batch must have 2 rejected files")
 
@@ -56,7 +56,7 @@ def _():
     s = read_json("splits.json")
     g = s["group_id"]
     need(not {g[n] for n in s["dev"]} & {g[n] for n in s["holdout"]}, "dev and holdout share a group")
-    need(len(list(Path("data/frames").glob("*/*.jpg"))) >= 10, "run d03_clips.py")
+    need(len(list(Path("data/frames").glob("*/*.jpg"))) >= 10, "run roadmap/d03_clips.py")
 
 
 @day(4)
@@ -69,13 +69,13 @@ def _():
 @day(5)
 def _():
     need(sum(len(v) for v in read_json("batches.json").values()) == 50, "batches.json must have 50 images")
-    filled("guidelines-v1.md")
+    filled("docs/guidelines-v1.md")
 
 
 @day(6)
 def _():
     need(len(read_coco("exports/work_a.zip")) == 10, "exports/work_a.zip must have 10 images")
-    rows = full_rows("review-log.csv", ["image", "error_type", "rule", "status"], 10)
+    rows = full_rows("records/review-log.csv", ["image", "error_type", "rule", "status"], 10)
     for r in rows:
         need(r["error_type"] in {"ok", "missing", "extra", "localization"}, f"unknown error_type {r['error_type']}")
         need(r["status"] in {"open", "closed"}, f"unknown status {r['status']}")
@@ -84,11 +84,11 @@ def _():
 
 @day(7)
 def _():
-    from d07_qa import compare
+    from roadmap.d07_qa import compare
     found = compare(read_coco("exports/golden.zip"), read_coco("lab/golden_broken.json"))["errors"]
     need({k: n for n, k in found} == read_json("lab/planted.json"), "the planted errors were not all found")
     need(len(read_coco("exports/work_a_again.zip")) == 5, "exports/work_a_again.zip must have 5 images")
-    filled("qa-report.md")
+    filled("reports/qa-report.md")
 
 
 @day(8)
@@ -100,13 +100,13 @@ def _():
 
 @day(9)
 def _():
-    pytest("test_formats.py")
-    need(len(list(Path("lab/formats").glob("*.jpg"))) == 10, "run: python formats.py")
+    pytest("tests/test_formats.py")
+    need(len(list(Path("lab/formats").glob("*.jpg"))) == 10, "run: python pipeline/formats.py")
 
 
 @day(10)
 def _():
-    from d10_track_qa import load
+    from roadmap.d10_track_qa import load
     need(len(load("exports/track.zip")) >= 3, "track at least 3 objects")
     for r in read_csv("track-qa.csv"):
         need(r["decision"], f"track-qa.csv: track {r['track_id']} frame {r['frame']} has no decision")
@@ -115,14 +115,14 @@ def _():
 @day(11)
 def _():
     need(any(b["polygon"] for v in read_coco("exports/shapes.zip").values() for b in v), "no polygons in exports/shapes.zip")
-    full_rows("label-types.csv", ["image", "shape", "seconds", "good_for"], 10)
+    full_rows("records/label-types.csv", ["image", "shape", "seconds", "good_for"], 10)
 
 
 @day(12)
 def _():
-    rows = full_rows("label-cost.csv", ["image", "method", "seconds", "accepted", "errors_left"], 20)
+    rows = full_rows("records/label-cost.csv", ["image", "method", "seconds", "accepted", "errors_left"], 20)
     for m in ("manual", "auto"):
-        need(sum(r["method"] == m for r in rows) == 10, f"label-cost.csv needs 10 rows with method = {m}")
+        need(sum(r["method"] == m for r in rows) == 10, f"records/label-cost.csv needs 10 rows with method = {m}")
 
 
 @day(13)
@@ -132,7 +132,7 @@ def _():
 
 @day(14)
 def _():
-    from release import verify
+    from pipeline.release import verify
     tags = subprocess.run(["git", "tag"], check=False, capture_output=True, text=True).stdout.split()
     need({"v1", "v2"} <= set(tags), "git tags v1 and v2 are needed")
     need(verify(), "release/ does not match its manifest")
@@ -140,40 +140,40 @@ def _():
 
 @day(15)
 def _():
-    pytest("test_gate.py")
+    pytest("tests/test_gate.py")
     need(Path("dvc.lock").exists() and Path("build/report.json").exists(), "run: dvc repro")
     need(read_json("build/valid.json") == read_json("inputs/labels.json"), "the build is old or the planted problem is still there")
 
 
 @day(16)
 def _():
-    from d16_report import tables
-    text = Path("batch-report.md").read_text(encoding="utf-8")
-    for t in tables(Path("report.sql").read_text(encoding="utf-8")):
-        need(t in text, "numbers changed. Run: python d16_report.py")
-    filled("batch-report.md")
+    from roadmap.d16_report import tables
+    text = Path("reports/batch-report.md").read_text(encoding="utf-8")
+    for t in tables(Path("reports/report.sql").read_text(encoding="utf-8")):
+        need(t in text, "numbers changed. Run: python roadmap/d16_report.py")
+    filled("reports/batch-report.md")
 
 
 @day(17)
 def _():
     for r in full_rows("holdout-review.csv", ["cause"], 10):
         need(r["cause"] in {"ok", "model", "label", "policy"}, f"unknown cause {r['cause']}")
-    filled("failure-review.md")
+    filled("reports/failure-review.md")
 
 
 @day(18)
 def _():
-    from d18_delivery import open_db
+    from roadmap.d18_delivery import open_db
     n, u = open_db().execute("SELECT count(*), count(DISTINCT batch || source_id) FROM record").fetchone()
     need(n and n == u, "send the batch first")
-    filled("incident.md")
+    filled("reports/incident.md")
 
 
 @day(19)
 def _():
-    from d19_totals import totals
+    from roadmap.d19_totals import totals
     print("     ", totals())
-    need(len(list(Path("samples").glob("*.jpg"))) == 3, "run: python d19_totals.py")
+    need(len(list(Path("samples").glob("*.jpg"))) == 3, "run: python roadmap/d19_totals.py")
     filled("README.md")
 
 
