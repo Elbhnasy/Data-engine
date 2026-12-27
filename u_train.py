@@ -5,8 +5,9 @@ python u_train.py train exports/yolo_gt/data.yaml --epochs 3 --imgsz 320
 """
 import argparse
 from pathlib import Path
-from lib import read_json, write_csv, write_json
+
 from d04_baseline import evaluate
+from lib import read_json, write_csv, write_json
 
 WEIGHTS = "yolo26n.pt"
 

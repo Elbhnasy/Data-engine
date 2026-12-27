@@ -3,9 +3,12 @@ It copies the behaviours that break pipelines: exact-duplicate replies, 'already
 the empty root category, and data.yaml paths that start with ../
 Files live in lab/rf_offline/. Delete that folder to start again.
 """
-import hashlib, json, shutil
+import hashlib
+import json
+import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
 from lib import LAB, read_json, write_json
 
 
@@ -114,6 +117,7 @@ class OfflineVersion:
 
 def write_split(folder, items, resize, model_format, copies=1):
     from PIL import Image, ImageOps
+
     from formats import to_lines
     names = sorted({b["label"] for _, _, r in items for b in r["boxes"]})
     cats = [{"id": 0, "name": "objects", "supercategory": "none"}]

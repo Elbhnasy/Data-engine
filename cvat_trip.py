@@ -5,9 +5,10 @@ python cvat_trip.py work_a lab/rf_to_cvat.zip --format "Ultralytics YOLO Detecti
 """
 import argparse
 from pathlib import Path
+
 from cvat_push import HOST, connect
-from rf_push import batch_files
 from lib import IMAGES
+from rf_push import batch_files
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()

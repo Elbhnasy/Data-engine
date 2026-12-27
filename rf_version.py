@@ -4,8 +4,10 @@ python rf_version.py create fit640       Auto-Orient + Fit to 640, no augmentati
 python rf_version.py create train640     the same, plus flipped copies of the train split (for training only)
 python rf_version.py health              what the platform says about the dataset
 """
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 from lib import read_json, write_json
 from rf_common import connect, redact
 

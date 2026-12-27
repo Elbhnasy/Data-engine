@@ -7,8 +7,13 @@ python ml_track.py failures exports/yolo_draft exports/yolo_gt       day 17: whi
 python ml_track.py ui                                                prints the command that opens the UI
 Everything stays in lab/ (never in Git): lab/mlflow.db and lab/mlartifacts.
 """
-import argparse, hashlib, os, subprocess, warnings
+import argparse
+import hashlib
+import os
+import subprocess
+import warnings
 from pathlib import Path
+
 from lib import read_csv, read_json, write_csv, write_json
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
@@ -72,6 +77,7 @@ def result(mlflow, model, root, imgsz):
 
 def config(mlflow, epochs, imgsz, seed):
     import ultralytics
+
     from u_train import WEIGHTS
     mlflow.log_params({"cfg.epochs": epochs, "cfg.imgsz": imgsz, "cfg.weights": WEIGHTS, "cfg.ultralytics": ultralytics.__version__,
                        "cfg.seed": seed})
@@ -79,6 +85,7 @@ def config(mlflow, epochs, imgsz, seed):
 
 def baseline(root, imgsz):
     from ultralytics import YOLO
+
     from u_train import WEIGHTS
     mlflow = setup()
     with mlflow.start_run(run_name=f"baseline-{Path(root).name}", tags={"kind": "baseline"}) as run:

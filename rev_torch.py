@@ -4,14 +4,18 @@ python rev_torch.py seed        two runs with one seed must see the same batches
 python rev_torch.py train 20    20 steps of a torchvision detector, with a checkpoint you can resume
 python rev_torch.py profile     where the time goes: loading or computing
 """
-import random, sys, time
+import random
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision import tv_tensors
 from torchvision.io import ImageReadMode, decode_image
 from torchvision.transforms import v2
+
 from adapters import load
 
 ROOT = Path("exports/yolo_gt")
@@ -81,7 +85,10 @@ def seed():
 
 
 def model():
-    from torchvision.models.detection import FasterRCNN_MobileNet_V3_Large_320_FPN_Weights as W, fasterrcnn_mobilenet_v3_large_320_fpn
+    from torchvision.models.detection import (
+        FasterRCNN_MobileNet_V3_Large_320_FPN_Weights as W,
+    )
+    from torchvision.models.detection import fasterrcnn_mobilenet_v3_large_320_fpn
     from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
     m = fasterrcnn_mobilenet_v3_large_320_fpn(weights=W.DEFAULT)
     m.roi_heads.box_predictor = FastRCNNPredictor(m.roi_heads.box_predictor.cls_score.in_features, 2)  # background + person

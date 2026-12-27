@@ -1,9 +1,15 @@
 """Tests for the Roboflow and QSS scripts. No account, no network: a small local server answers the real SDK."""
-import json, os, subprocess, sys, threading
+import json
+import os
+import subprocess
+import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+
 import pytest
+
 from adapters import coco_dict, load, original_name, root_categories, write_cvat_yolo
 from leak_check import assign, problems
 from qa_objects import f1, objects
@@ -119,7 +125,9 @@ def test_deleted_cvat_task_is_sent_again(tmp_path, monkeypatch):
     pytest.importorskip("cvat_sdk")
     pytest.importorskip("PIL")
     from types import SimpleNamespace as NS
+
     from cvat_sdk.api_client.exceptions import NotFoundException
+
     import cvat_push
     if not hasattr(cvat_push, "NotFoundException"):
         pytest.skip("cvat_push.py is the old version: run the fix in Roboflow Setup")
@@ -187,6 +195,7 @@ def project(tmp_path):
     pytest.importorskip("roboflow")
     image = pytest.importorskip("PIL.Image")
     import hashlib
+
     from lib import write_csv, write_json
     Server.seen, Server.plan, Server.images, Server.labels, Server.public = [], [], {}, {}, False
     server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
@@ -307,6 +316,7 @@ def test_a_gain_smaller_than_the_seed_spread_is_not_a_gain(old, new, verdict):
 
 def test_runs_with_another_exam_are_not_compared():
     from types import SimpleNamespace as N
+
     from ml_track import fair
     run = lambda exam, size: N(data=N(tags={"exam_digest": exam}, params={"cfg.imgsz": size}))
     assert fair(run("x", "320"), run("x", "320")) == []

@@ -3,6 +3,7 @@ python version_diff.py OLD NEW [letterbox]      -> version-diff.json
 Compare versions without augmentation. Add letterbox when NEW was resized with Fit (black edges).
 """
 import sys
+
 from adapters import load
 from lib import write_json
 from roundtrip import compare

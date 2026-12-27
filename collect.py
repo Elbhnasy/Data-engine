@@ -5,7 +5,9 @@ Needs lab/emb.npy from: python d13_embed.py
 """
 import sys
 from pathlib import Path
+
 import numpy as np
+
 from d13_select import difficulty, spread
 from lib import persons, read_csv, read_json, write_csv, write_json
 

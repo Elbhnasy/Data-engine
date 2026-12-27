@@ -4,9 +4,12 @@ python validate_ds.py lab/bad_dataset       -> validation-report.csv, exit code 
 Expected layout: data.yaml, <split>/images/*.jpg, <split>/labels/*.txt, and optionally expected.csv
 (image, split, sha256, group_id): what was supposed to arrive.
 """
-import hashlib, shutil, sys
+import hashlib
+import shutil
+import sys
 from collections import defaultdict
 from pathlib import Path
+
 from lib import IMAGES, LAB, persons, read_csv, read_json, write_csv
 
 FIX = {
@@ -59,8 +62,8 @@ def yolo_rows(text):
 
 
 def validate(root, classes):
-    from PIL import Image
     import yaml
+    from PIL import Image
     root, out = Path(root), []
     say = lambda check, file, detail: out.append({"check": check, "file": str(file), "detail": detail, "fix": FIX[check]})
     names = yaml.safe_load((root / "data.yaml").read_text(encoding="utf-8"))["names"]
@@ -123,6 +126,7 @@ def check_expected(expected, found, say):
 def make_bad(root=LAB / "bad_dataset"):
     """A small clean dataset first, then one fault at a time. The answers go to lab/bad_dataset_answers.json."""
     from PIL import Image
+
     from formats import to_lines
     shutil.rmtree(root, ignore_errors=True)
     gt, held = read_json("data/gt.json"), set(read_json("data/split.json")["holdout"])

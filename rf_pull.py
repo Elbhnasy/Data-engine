@@ -3,8 +3,12 @@ python rf_pull.py 1                    -> exports/rf_v1 (COCO)
 python rf_pull.py 1 --format yolo26    -> exports/rf_v1_yolo26
 python rf_pull.py 1 --batch work_a     -> also joins that batch into reviewed-rf.json
 """
-import argparse, hashlib, shutil, zipfile
+import argparse
+import hashlib
+import shutil
+import zipfile
 from pathlib import Path
+
 from adapters import load
 from lib import read_csv, read_json, write_json
 from rf_common import connect, redact, with_retry

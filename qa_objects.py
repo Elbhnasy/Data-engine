@@ -3,6 +3,7 @@ python qa_objects.py exports/golden.zip exports/work_a.zip    -> object-qa.csv
 python qa_objects.py agree exports/work_a.zip exports/work_a_again.zip
 """
 import sys
+
 from adapters import load
 from lib import iou, match, rng, write_csv
 

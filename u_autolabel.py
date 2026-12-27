@@ -3,6 +3,7 @@ python u_autolabel.py auto                 -> lab/auto_yolo.json
 python cvat_push.py auto lab/auto_yolo.json      python rf_push.py auto --labels lab/auto_yolo.json --prediction
 """
 import sys
+
 from lib import IMAGES, write_coco
 from rf_push import batch_files
 

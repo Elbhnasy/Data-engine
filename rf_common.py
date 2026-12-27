@@ -5,7 +5,10 @@ python rf_common.py create     -> create the private project once
 Real Roboflow:   export RF_WORKSPACE=...  RF_PROJECT=...  and ROBOFLOW_API_KEY (read it with read -s)
 No account:      export RF_OFFLINE=1   (same commands, a local folder plays the platform)
 """
-import os, random, sys, time
+import os
+import random
+import sys
+import time
 
 
 def offline():

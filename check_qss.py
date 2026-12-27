@@ -1,7 +1,9 @@
 """python check_qss.py 9   -> are the new day 9 tasks finished?     python check_qss.py   -> all of them
 The original checks stay in check.py. This file only looks at the Roboflow and QSS tasks."""
-import os, sys
+import os
+import sys
 from pathlib import Path
+
 from check import filled, full_rows, need, pytest
 from lib import read_csv, read_json
 

@@ -6,8 +6,10 @@ python u_dataset.py draft           -> exports/yolo_draft      model suggestions
 python u_dataset.py gt --without next_small   -> exports/yolo_gt_without_next_small   the same data before that batch arrived
 Every dataset except yolo_reviewed keeps the same labels in valid, so they are all judged by the same exam.
 """
-import shutil, sys
+import shutil
+import sys
 from pathlib import Path
+
 from formats import to_lines
 from leak_check import problems
 from lib import IMAGES, persons, read_csv, read_json, write_csv

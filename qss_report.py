@@ -1,5 +1,6 @@
 """Day 16. The same report for both platforms: every query in report_qss.sql, written into platform-report.md."""
 from pathlib import Path
+
 from d16_report import END, START, tables
 
 if __name__ == "__main__":

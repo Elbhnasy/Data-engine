@@ -11,5 +11,6 @@ dependencies = [
     "fiftyone>=1.22.1",
     "opencv-python-headless>=4.14.0.94",
     "pytest>=9.2.0",
+    "roboflow>=1.7.5",
     "scikit-learn>=1.10.0",
 ]

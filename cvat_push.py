@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from cvat_sdk.api_client.exceptions import NotFoundException
+
 from lib import LAB, persons, read_json, write_coco, write_json
 
 HOST, LOG = os.environ.get("CVAT_HOST_URL", "http://localhost:8080"), Path("roundtrip.json")

@@ -7,7 +7,10 @@ Boxes are always [x, y, w, h] in pixels of that export. load() reads:
   YOLO folder or zip            (data.yaml), from Roboflow, CVAT 'Ultralytics YOLO Detection 1.0' or Ultralytics
   one COCO .json file, and this project's release/labels.json
 """
-import json, re, tempfile, zipfile
+import json
+import re
+import tempfile
+import zipfile
 from pathlib import Path, PurePosixPath
 
 RENAMED = re.compile(r"^(?P<stem>.+)_(?P<ext>jpe?g|png|bmp|webp)\.rf\.[^.]+\.\w+$", re.I)
@@ -65,6 +68,7 @@ def image_size(name, path, sizes):
 
 def add_yolo(ds, root, sizes):
     import yaml
+
     from formats import yolo_to_coco
     names = yaml.safe_load((root / "data.yaml").read_text(encoding="utf-8"))["names"]
     classes = [names[k] for k in sorted(names)] if isinstance(names, dict) else list(names)

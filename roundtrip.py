@@ -5,8 +5,11 @@ python roundtrip.py to-cvat SOURCE OUT.zip       python roundtrip.py to-coco SOU
 python roundtrip.py reference work_a OUT.json    our own labels for one batch, the ones rf_push.py sends
 Add --only work_a to look at one batch inside a bigger export.
 """
-import argparse, copy, sys
+import argparse
+import copy
+import sys
 from pathlib import Path
+
 from adapters import coco_dict, load, manifest_sizes, write_cvat_yolo
 from lib import match, persons, read_json, write_json
 

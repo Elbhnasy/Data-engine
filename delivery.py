@@ -2,8 +2,11 @@
 python delivery.py build exports/yolo_reviewed     -> exports/delivery/
 python delivery.py verify exports/delivery         on their machine
 """
-import hashlib, shutil, sys
+import hashlib
+import shutil
+import sys
 from pathlib import Path
+
 from adapters import coco_dict, load
 from lib import read_json, write_json
 from validate_ds import validate

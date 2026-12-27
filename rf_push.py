@@ -5,9 +5,13 @@ python rf_push.py auto --labels lab/auto_yolo.json --prediction     model sugges
 python rf_push.py work_a --labels exports/work_a.zip --overwrite    corrected labels
 Add --dry-run to see the plan without sending. --fail-after 5 cuts the connection on purpose (day 18).
 """
-import argparse, hashlib, json, sys
+import argparse
+import hashlib
+import json
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
+
 from adapters import load
 from lib import IMAGES, persons, read_csv, read_json, write_json
 from rf_common import connect, redact, with_retry

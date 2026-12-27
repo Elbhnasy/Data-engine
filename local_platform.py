@@ -3,8 +3,10 @@ python local_platform.py fake work_b            -> lab/local_platform/work_b.csv
 python local_platform.py probe FILE.csv work_b  -> tries every box format against boxes you already know
 python local_platform.py convert FILE.csv work_b OUT.json  -> normal COCO, ready for roundtrip.py compare
 """
-import csv, sys
+import csv
+import sys
 from pathlib import Path
+
 from adapters import coco_dict, manifest_sizes
 from lib import iou, read_json, write_json
 from roundtrip import reference

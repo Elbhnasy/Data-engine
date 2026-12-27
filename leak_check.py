@@ -5,6 +5,7 @@ python leak_check.py check exports/rf_v1   -> holdout images, groups in two spli
 import sys
 from collections import defaultdict
 from pathlib import Path
+
 from lib import IMAGES, persons, read_json, rng, write_json
 
 NEAR = 6  # different bits out of 64. Small on purpose: look at the pairs before you raise it
