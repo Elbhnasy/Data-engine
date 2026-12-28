@@ -1,0 +1,72 @@
+{
+ "000008.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "Q0wGPKotOihfMbsrtpii",
+  "sha256": "7473bd660e79fce8c5b22431f2ee275dc254940570fb7fc83b5b8c1929b62d81",
+  "split": "train"
+ },
+ "000020.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "ZKfTecZiuitWgJkbDo8y",
+  "sha256": "4836b5463940fb510ed8eb2716f65947d3b22a4e5cc34dce6b465fba90be4dd0",
+  "split": "train"
+ },
+ "000031.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "xwiZnOdK0uHoQXWVDpL4",
+  "sha256": "da3112d0adc19a415d1980c9f184f152b267dda609df356775cffc3b2e870b8c",
+  "split": "train"
+ },
+ "000035.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "Ox7mp2FhcaJkjxXqQWik",
+  "sha256": "2f71515d947dfd25e4d4cdd240da25cbb0f03a72eaacc97e31b9e2adb83340c6",
+  "split": "train"
+ },
+ "000089.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "WSPrqWMnugBfcZs3a6wL",
+  "sha256": "5af0ae27a8ceba85bd3b7bb191a9a444578f18a1563e0a015b300367f87c20fa",
+  "split": "train"
+ },
+ "000191.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "cdGlbzLZw83Q8KdUfJCr",
+  "sha256": "23e7caff55a4864f62bba96d536eac454bbf52800ad5f3132ea95024e158e99b",
+  "split": "train"
+ },
+ "000192.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "cnWNYRUeujv2aHXXkQK6",
+  "sha256": "6d50fed845c691fd68f320d0c0bc0ee80df7c43ba7d1349f5ac216fee6b5b864",
+  "split": "train"
+ },
+ "000400.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "sE4fX8enZPU3y9pHflLu",
+  "sha256": "983f2393818777c6190fc7b212e2d2c11bf6088e591bf107b3ab10153babaada",
+  "split": "train"
+ },
+ "000510.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "54hFIDPl7bjfMRnmnoTr",
+  "sha256": "fe4bcb9d1898421fb1da22326dcb0f86d904e169aac2d2d1ca03b9fb4809bc64",
+  "split": "train"
+ },
+ "000591.jpg": {
+  "batch": "audit",
+  "labels_sha256": null,
+  "rf_id": "iX6HrsTswmR2qPhg2mZA",
+  "sha256": "fcc478eba9c403fecb66c2c59e39e7745a86872ab77b63cbd7ef8ea64d9236ff",
+  "split": "train"
+ }
+}

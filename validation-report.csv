@@ -1,0 +1,20 @@
+﻿check,file,detail,fix
+class_names,data.yaml,"['pedestrian'], expected ['person']",map by name; never renumber by hand
+corrupt_image,train/images/000008.jpg,OSError,ask for the file again; never repair it by hand
+missing_label,train/images/000089.jpg,no label file,no file means nobody looked. An empty file means nobody is there
+class_id,train/labels/000191.txt,"line 1: class 7, only 1 classes","fix the class map in one place, then export again"
+pixel_coordinates,train/labels/000510.txt,line 1: 0 320 240 100 80,this was never YOLO: divide by the image size in the converter
+empty_box,train/labels/000591.txt,line 1: 0 0.5 0.5 0 0.1,send it back to the annotator
+outside_image,train/labels/000594.txt,line 1: 0 0.98 0.5 0.3 0.1,"clip if under a pixel, otherwise check for a wrong image size"
+duplicate_box,train/labels/000641.txt,line 11: 0 0.406042 0.747852 0.025083 0.059797,"remove the copy, and check whether two sources were merged"
+bad_row,train/labels/000665.txt,"line 1: expected 'class cx cy w h', got '0 0.5 0.5 0.1'",re-export; a hand edit hides the cause
+duplicate_file,train/images/zz_copy.jpg,same bytes as train/images/000020.jpg,"keep one, and write down which one you dropped"
+duplicate_name,001394.jpg,2 different images share this name,"rename to batch__name, and join by source_id instead of file name"
+orphan_label,train/labels/ghost.txt,no image with this name,find its image before you delete anything
+changed_file,000008.jpg,sha256 differs from the manifest,the bytes differ from the manifest: wrong version or a re-encoded copy
+missing_image,001147.jpg,"listed in expected.csv, not in the folder","partial upload or download: run the transfer again, then compare counts"
+wrong_split,001394.jpg,"in valid, expected train",rebuild from rf-splits.json; do not move files by hand
+changed_file,001394.jpg,sha256 differs from the manifest,the bytes differ from the manifest: wrong version or a re-encoded copy
+wrong_split,001744.jpg,"in valid, expected train",rebuild from rf-splits.json; do not move files by hand
+leakage,g10,"group is in ['train', 'valid']","move the whole group to one side, then rebuild the version"
+unexpected_image,zz_copy.jpg,not in expected.csv,find out which batch it came from
