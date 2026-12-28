@@ -9,6 +9,7 @@ import os
 import random
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 if __name__ == "__main__" and not __package__:
@@ -68,12 +69,14 @@ def retryable(error):
         or code == 429 or (code or 0) >= 500
 
 
-def with_retry(call, tries=4, wait=1.0, sleep=time.sleep):
-    for attempt in range(1, tries + 1):
+def with_retry[T](call: Callable[[], T], tries: int = 4, wait: float = 1.0, sleep: Callable[[float], None] = time.sleep) -> T:
+    attempt = 0
+    while True:
+        attempt += 1
         try:
             return call()
         except Exception as e:
-            if attempt == tries or not retryable(e):
+            if attempt >= tries or not retryable(e):
                 raise
             pause = wait * 2 ** (attempt - 1) * (1 + random.random() / 4)
             print(f"  try {attempt} failed ({redact(e)[:80]}). Waiting {pause:.1f}s")

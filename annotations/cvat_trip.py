@@ -6,6 +6,7 @@ python annotations/cvat_trip.py work_a lab/rf_to_cvat.zip --format "Ultralytics 
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,15 +17,17 @@ from roboflow_tools.rf_push import batch_files
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("batch"), p.add_argument("labels"), p.add_argument("--format", default="COCO 1.0")
+    p.add_argument("batch")
+    p.add_argument("labels")
+    p.add_argument("--format", default="COCO 1.0")
     o = p.parse_args()
     from cvat_sdk import models
     target = Path("exports") / f"rt_{o.batch}_{'coco' if o.format.startswith('COCO') else 'yolo'}.zip"
     target.parent.mkdir(exist_ok=True)
     target.unlink(missing_ok=True)
+    spec: Any = models.TaskWriteRequest(name=f"rt_{o.batch}", labels=[models.PatchedLabelRequest(name="person", type="any")])
     with connect() as client:
         task = client.tasks.create_from_data(
-            spec=models.TaskWriteRequest(name=f"rt_{o.batch}", labels=[models.PatchedLabelRequest(name="person", type="any")]),
-            resources=[IMAGES / n for n in batch_files(o.batch)], annotation_path=o.labels, annotation_format=o.format)
+            spec=spec, resources=[IMAGES / n for n in batch_files(o.batch)], annotation_path=o.labels, annotation_format=o.format)
         task.export_dataset(o.format, target, include_images=False)
     print(f"task {task.id} -> {HOST}/tasks/{task.id}\n{target}")

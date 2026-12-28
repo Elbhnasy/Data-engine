@@ -4,16 +4,17 @@ import json
 import random
 import zipfile
 from pathlib import Path
+from typing import Any
 
 IMAGES = Path("data/images")
 LAB = Path("lab")
 
 
-def read_json(path):
+def read_json(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def write_json(path, obj):
+def write_json(path: str | Path, obj: object) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(obj, indent=1, sort_keys=True), encoding="utf-8")
 

@@ -1,6 +1,8 @@
 """Day 9. COCO [x, y, w, h] in pixels  <->  YOLO [cx, cy, w, h] as ratios."""
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -25,7 +27,7 @@ def yolo_to_coco(box, width, height):
     return [(cx - w / 2) * width, (cy - h / 2) * height, w * width, h * height]
 
 
-def to_lines(boxes, classes, width, height):
+def to_lines(boxes: Sequence[Mapping[str, Any]], classes: Sequence[str], width: float, height: float) -> list[str]:
     lines = []
     for b in boxes:
         if b["label"] not in classes:

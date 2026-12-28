@@ -9,7 +9,9 @@ import argparse
 import hashlib
 import json
 import sys
+from functools import partial
 from pathlib import Path
+from typing import Any
 from xml.sax.saxutils import escape
 
 if __name__ == "__main__" and not __package__:
@@ -77,22 +79,22 @@ def send(project, rows, batch, ledger, prediction=False, overwrite=False, fail_a
         if same_file and not want:
             count["already there"] += 1
             continue
-        args = {"annotation_path": r["annotation"], "annotation_overwrite": overwrite, "is_prediction": prediction} if want else {}
+        args: dict[str, Any] = {}
+        if want:
+            args = {"annotation_path": r["annotation"], "annotation_overwrite": overwrite, "is_prediction": prediction}
+        fields: dict[str, Any] = {"image_id": old["rf_id"]} if same_file else {
+            "image_path": str(IMAGES / r["image"]), "split": r["split"], "tag_names": [batch], "metadata": r["metadata"]}
         try:
-            if same_file:
-                reply = with_retry(lambda: project.single_upload(image_id=old["rf_id"], batch_name=batch, **args))
-            else:
-                reply = with_retry(lambda: project.single_upload(
-                    image_path=str(IMAGES / r["image"]), split=r["split"], batch_name=batch, tag_names=[batch],
-                    metadata=r["metadata"], **args))
+            reply = with_retry(partial(project.single_upload, batch_name=batch, **fields, **args))
         except sdk_errors() as e:  # one bad image must not hide the others; it stays out of the ledger
             count["failed"] += 1
             print(f"  FAILED {r['image']}: {redact(e)}")
             continue
+        sent = reply["image"] or {}
         ignored = want and "warn" in (reply["annotation"] or {})
         if ignored:
             print(f"  {r['image']}: labels IGNORED (already annotated). Use --overwrite if yours are newer.")
-        ledger[r["image"]] = {"rf_id": old.get("rf_id") if same_file else reply["image"]["id"], "sha256": r["sha256"],
+        ledger[r["image"]] = {"rf_id": old.get("rf_id") if same_file else sent["id"], "sha256": r["sha256"],
                               "batch": old.get("batch", batch), "split": old.get("split", r["split"]),
                               "labels_sha256": r["labels_sha256"] if want and not ignored else old.get("labels_sha256")}
         write_json(LEDGER, ledger)  # after every image, so a crash loses nothing
@@ -102,7 +104,9 @@ def send(project, rows, batch, ledger, prediction=False, overwrite=False, fail_a
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("batch"), p.add_argument("--labels"), p.add_argument("--fail-after", type=int)
+    p.add_argument("batch")
+    p.add_argument("--labels")
+    p.add_argument("--fail-after", type=int)
     for flag in ("--no-labels", "--prediction", "--overwrite", "--dry-run"):
         p.add_argument(flag, action="store_true")
     o = p.parse_args()

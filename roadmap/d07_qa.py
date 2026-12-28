@@ -4,6 +4,7 @@ python roadmap/d07_qa.py compare exports/golden.zip OTHER       -> precision, re
 """
 import sys
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,7 +13,7 @@ from pipeline.lib import LAB, iou, match, persons, read_coco, write_coco, write_
 
 
 def plant(ref):
-    broken = {n: [dict(b, box=list(b["box"])) for b in persons(v)] for n, v in ref.items()}
+    broken: dict[str, list[dict[str, Any]]] = {n: [dict(b, box=list(b["box"])) for b in persons(v)] for n, v in ref.items()}
     names = [n for n in sorted(broken) if broken[n]]
     if len(names) < 3:
         raise SystemExit("need at least 3 images with people")

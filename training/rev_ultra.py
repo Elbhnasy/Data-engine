@@ -9,6 +9,7 @@ python training/rev_ultra.py export                 ONNX, and proof that it stil
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,7 +17,7 @@ if __name__ == "__main__" and not __package__:
 from pipeline.lib import IMAGES, iou, read_json, write_csv
 from training.u_train import WEIGHTS
 
-DATA, CPU = "exports/yolo_gt/data.yaml", dict(device="cpu", verbose=False)
+DATA, CPU = "exports/yolo_gt/data.yaml", {"device": "cpu", "verbose": False}
 
 
 def check():
@@ -43,7 +44,7 @@ def rare(times):
 
     class RareTrainer(DetectionTrainer):
         def build_dataset(self, img_path, mode="train", batch=None):
-            ds = super().build_dataset(img_path, mode, batch)
+            ds: Any = super().build_dataset(img_path, mode, batch)
             if mode == "train":  # never the valid split: the exam must not change
                 extra = [i for i, f in enumerate(ds.im_files) if Path(f).name in small for _ in range(times - 1)]
                 order = list(range(len(ds))) + extra
@@ -60,10 +61,11 @@ def rare(times):
 
 def track(clip=None):
     from ultralytics import YOLO
-    clip = clip or str(sorted(Path("data/clips").glob("clip*"))[0])
+    clip = clip or str(min(Path("data/clips").glob("clip*")))
     seen = Counter()
     # name the tracker: the default changed in a patch release
-    for r in YOLO(WEIGHTS).track(clip, tracker="bytetrack.yaml", stream=True, imgsz=640, conf=0.25, **CPU):
+    frames: Any = YOLO(WEIGHTS).track(clip, tracker="bytetrack.yaml", stream=True, imgsz=640, conf=0.25, **CPU)
+    for r in frames:
         if r.boxes.is_track:
             seen.update(r.boxes.id.int().tolist())
     write_csv("lab/rev_tracks.csv", [{"track_id": i, "frames": n} for i, n in seen.most_common()], ["track_id", "frames"])
@@ -72,14 +74,18 @@ def track(clip=None):
 
 def tasks():
     from ultralytics import YOLO
+
+    def first(weights) -> Any:
+        results: Any = YOLO(weights).predict(image, **CPU)
+        return results[0]
     people = [n for n, b in read_json("data/gt.json").items() if sum(x["label"] == "person" for x in b) >= 2]
-    image = str(IMAGES / sorted(people)[0])
-    r = YOLO("yolo26n-seg.pt").predict(image, **CPU)[0]
+    image = str(IMAGES / min(people))
+    r = first("yolo26n-seg.pt")
     print("segment: boxes", tuple(r.boxes.xyxy.shape), "| polygons", len(r.masks.xy) if r.masks else 0, "| first polygon points",
           len(r.masks.xy[0]) if r.masks else 0)
-    r = YOLO("yolo26n-pose.pt").predict(image, **CPU)[0]
+    r = first("yolo26n-pose.pt")
     print("pose:    keypoints", tuple(r.keypoints.data.shape), "= people, points, (x, y, confidence)")
-    r = YOLO("yolo26n-obb.pt").predict(image, **CPU)[0]
+    r = first("yolo26n-obb.pt")
     print("obb:     boxes", tuple(r.obb.xywhr.shape), "= objects, (x, y, w, h, angle)")
 
 
@@ -87,7 +93,10 @@ def export():
     from ultralytics import YOLO
     images = [str(p) for p in sorted(Path("exports/yolo_gt/valid/images").glob("*"))[:10]]
     out = YOLO(WEIGHTS).export(format="onnx", imgsz=640, device="cpu", verbose=False)
-    run = lambda w: [r.boxes.xywh.tolist() for p in images for r in YOLO(w, task="detect").predict(p, imgsz=640, rect=False, conf=0.4, **CPU)]
+
+    def find(weights, image) -> Any:
+        return YOLO(weights, task="detect").predict(image, imgsz=640, rect=False, conf=0.4, **CPU)
+    run = lambda w: [r.boxes.xywh.tolist() for p in images for r in find(w, p)]
     a, b = run(WEIGHTS), run(out)
     corner = lambda x: [x[0] - x[2] / 2, x[1] - x[3] / 2, x[2], x[3]]
     same = sum(any(iou(corner(x), corner(y)) > 0.95 for y in q) for p, q in zip(a, b) for x in p)

@@ -44,7 +44,7 @@ def interval(rows, times=1000):
     for r in rows:
         by.setdefault(r["image"], []).append(r)
     names, r = sorted(by), rng(0)
-    scores = sorted(f1([x for n in r.choices(names, k=len(names)) for x in by[n]]) for _ in range(times))
+    scores = sorted(f1([x for n in r.choices(names, k=len(names)) for x in by[n]]) or 0.0 for _ in range(times))
     return scores[int(times * 0.025)], scores[int(times * 0.975)]
 
 

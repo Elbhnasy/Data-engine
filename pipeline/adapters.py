@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-RENAMED = re.compile(r"^(?P<stem>.+)_(?P<ext>jpe?g|png|bmp|webp)\.rf\.[^.]+\.\w+$", re.I)
+RENAMED = re.compile(r"^(?P<stem>.+)_(?P<ext>jpe?g|png|bmp|webp)\.rf\.[^.]+\.\w+$", re.IGNORECASE)
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 

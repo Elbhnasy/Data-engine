@@ -23,7 +23,10 @@ def sums(root):
 
 
 def verify(root):
-    want = dict(reversed(line.split("  ", 1)) for line in (root / SUMS).read_text(encoding="utf-8").splitlines())
+    want = {}
+    for line in (root / SUMS).read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        want[name] = digest
     got = sums(root)
     return [f"missing: {n}" for n in want if n not in got] + [f"changed: {n}" for n in want if n in got and got[n] != want[n]] \
         + [f"not listed: {n}" for n in got if n not in want]

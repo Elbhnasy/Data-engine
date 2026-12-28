@@ -7,6 +7,7 @@ python training/rev_torch.py profile     where the time goes: loading or computi
 import random
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ from pipeline.adapters import load
 
 ROOT = Path("exports/yolo_gt")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+MAKE_BOXES: Callable[..., torch.Tensor] = tv_tensors.BoundingBoxes  # its own type hints miss format and canvas_size
 
 
 class Boxes(Dataset):
@@ -39,8 +41,9 @@ class Boxes(Dataset):
         name, boxes = self.items[k]
         image = tv_tensors.Image(decode_image(str(self.folder / name), mode=ImageReadMode.RGB, apply_exif_orientation=True))
         xywh = torch.tensor([b["box"] for b in boxes], dtype=torch.float32).reshape(-1, 4)  # reshape keeps empty images valid
-        target = {"boxes": tv_tensors.BoundingBoxes(v2.functional.convert_bounding_box_format(xywh, "XYWH", "XYXY"), format="XYXY",
-                                                    canvas_size=image.shape[-2:]),
+        xyxy = v2.functional.convert_bounding_box_format(xywh, tv_tensors.BoundingBoxFormat.XYWH, tv_tensors.BoundingBoxFormat.XYXY)
+        height, width = image.shape[-2:]
+        target = {"boxes": MAKE_BOXES(xyxy, format="XYXY", canvas_size=(height, width)),
                   "labels": torch.ones(len(boxes), dtype=torch.int64)}  # 0 is background in torchvision detectors
         return self.transform(image, target) if self.transform else (image, target)
 
@@ -56,7 +59,8 @@ def collate(batch):
 
 def seed_worker(_):
     seed = torch.initial_seed() % 2 ** 32  # PyTorch seeds torch in each worker. NumPy and random are your job
-    np.random.seed(seed), random.seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
 
 
 def loader(split="train", workers=0, seed=0, batch=4):
@@ -69,7 +73,7 @@ def loader(split="train", workers=0, seed=0, batch=4):
 def data():
     ds = Boxes(ROOT, "train")
     image, target = next(x for x in (ds[i] for i in range(len(ds))) if len(x[1]["boxes"]))
-    flipped, moved = v2.RandomHorizontalFlip(1.0)(image, target)
+    _, moved = v2.RandomHorizontalFlip(1.0)(image, target)
     print("before", target["boxes"][0].tolist(), "\nafter ", moved["boxes"][0].tolist(), "\nwidth ", image.shape[-1])
     assert abs(target["boxes"][0][0] + moved["boxes"][0][2] - image.shape[-1]) < 1e-3, "the box did not follow the pixels"
     for w in (0, 2):
@@ -94,7 +98,9 @@ def model():
     from torchvision.models.detection import fasterrcnn_mobilenet_v3_large_320_fpn
     from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
     m = fasterrcnn_mobilenet_v3_large_320_fpn(weights=W.DEFAULT)
-    m.roi_heads.box_predictor = FastRCNNPredictor(m.roi_heads.box_predictor.cls_score.in_features, 2)  # background + person
+    old = m.roi_heads.box_predictor
+    assert isinstance(old, FastRCNNPredictor)
+    m.roi_heads.box_predictor = FastRCNNPredictor(old.cls_score.in_features, 2)  # background + person
     return m.to(DEVICE)
 
 
@@ -102,11 +108,13 @@ def step(m, opt, scaler, images, targets):
     images = [i.to(DEVICE, non_blocking=True) for i in images]
     targets = [{k: v.to(DEVICE, non_blocking=True) for k, v in t.items()} for t in targets]
     with torch.amp.autocast(DEVICE, enabled=DEVICE == "cuda"):  # on CPU this example stays in float32
-        loss = sum(m(images, targets).values())
+        loss: torch.Tensor = sum(m(images, targets).values(), torch.zeros((), device=DEVICE))
     scaler.scale(loss).backward()
     scaler.unscale_(opt)
     torch.nn.utils.clip_grad_norm_(m.parameters(), 10.0)  # clip after unscale_, or you clip the wrong numbers
-    scaler.step(opt), scaler.update(), opt.zero_grad(set_to_none=True)
+    scaler.step(opt)
+    scaler.update()
+    opt.zero_grad(set_to_none=True)
     return loss.item()
 
 
@@ -117,7 +125,9 @@ def train(steps):
     scaler, losses, done = torch.amp.GradScaler(DEVICE, enabled=DEVICE == "cuda"), [], 0
     if path.exists():
         saved = torch.load(path, map_location=DEVICE, weights_only=True)  # refuses anything that is not plain tensors and numbers
-        m.load_state_dict(saved["model"]), opt.load_state_dict(saved["opt"]), scaler.load_state_dict(saved["scaler"])
+        m.load_state_dict(saved["model"])
+        opt.load_state_dict(saved["opt"])
+        scaler.load_state_dict(saved["scaler"])
         done = saved["step"]
         print("resumed from step", done)
     m.train()

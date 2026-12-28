@@ -84,6 +84,8 @@ def only(ds, batch):
 
 def reference(batch):
     gt, sizes = read_json("data/gt.json"), manifest_sizes()
+    if sizes is None:
+        raise SystemExit("no records/manifest.csv yet. Run: python roadmap/d02_manifest.py")
     from roboflow_tools.rf_push import batch_files
     return {"classes": ["person"], "images": {n: {
         "width": sizes[n][0], "height": sizes[n][1], "split": "", "path": None,
@@ -103,10 +105,13 @@ def show(report):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["compare", "break", "to-cvat", "to-coco", "reference"])
-    p.add_argument("source"), p.add_argument("target"), p.add_argument("kind", nargs="?", default="drop",
-                                                                       choices=["drop", "swap", "rename", "shift", "yolo"])
-    p.add_argument("--map"), p.add_argument("--fit", choices=["stretch", "letterbox"], default="stretch")
-    p.add_argument("--out", default="roundtrip-report.json"), p.add_argument("--only")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("kind", nargs="?", default="drop", choices=["drop", "swap", "rename", "shift", "yolo"])
+    p.add_argument("--map")
+    p.add_argument("--fit", choices=["stretch", "letterbox"], default="stretch")
+    p.add_argument("--out", default="roundtrip-report.json")
+    p.add_argument("--only")
     o = p.parse_args()
     read = lambda path: only(load(path), o.only) if o.only else load(path)
     if o.command == "compare":

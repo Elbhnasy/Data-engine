@@ -76,9 +76,11 @@ def join(folder, batch, fit="stretch"):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("version", type=int), p.add_argument("--format", default="coco"), p.add_argument("--batch")
+    p.add_argument("version", type=int)
+    p.add_argument("--format", default="coco")
+    p.add_argument("--batch")
     o = p.parse_args()
-    fit = fit_of(o.version) if o.batch else None
+    fit = fit_of(o.version) if o.batch else "stretch"
     try:
         folder = pull(connect(), o.version, o.format)
     except (RuntimeError, OSError, ValueError, zipfile.BadZipFile) as e:

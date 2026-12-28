@@ -154,7 +154,7 @@ def test_deleted_cvat_task_is_sent_again(tmp_path, monkeypatch):
 class Server(BaseHTTPRequestHandler):
     seen, plan, images, labels = [], [], {}, {}
 
-    def log_message(self, *a):
+    def log_message(self, format, *args):
         pass
 
     def reply(self, code, body):
@@ -223,7 +223,7 @@ def project(tmp_path):
         e = {**os.environ, "API_URL": f"http://127.0.0.1:{server.server_port}", "ROBOFLOW_API_KEY": "SECRET123", "PYTHONPATH": HERE,
              "RF_WORKSPACE": "ws", "RF_PROJECT": "demo", "RF_OFFLINE": "0", "HOME": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1", **env}
         return subprocess.run([sys.executable, *(str(Path(HERE) / a) if a.endswith(".py") else a for a in args)],
-                              cwd=tmp_path, env=e, capture_output=True, text=True, timeout=120)
+                              cwd=tmp_path, env=e, capture_output=True, text=True, timeout=120, check=False)
     yield run
     server.shutdown()
 

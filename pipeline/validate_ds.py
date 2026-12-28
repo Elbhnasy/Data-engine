@@ -93,7 +93,7 @@ def validate(root, classes):
         for line, check, detail, c in yolo_rows(label.read_text(encoding="utf-8")):
             if check:
                 say(check, label.relative_to(root), f"line {line}: {detail}")
-            elif c >= len(names):
+            elif c is not None and c >= len(names):
                 say("class_id", label.relative_to(root), f"line {line}: class {c}, only {len(names)} classes")
     for paths in by_hash.values():
         if len(paths) > 1:
@@ -164,7 +164,8 @@ def make_bad(root=LAB / "bad_dataset"):
     label[names[7]].write_text("\n".join(first(names[7]) + first(names[7])[:1]))
     edit(names[8], "0 0.5 0.5 0.1")
     (root / "train" / "labels" / "ghost.txt").write_text("0 0.5 0.5 0.1 0.1")
-    image(names[9]).unlink(), label[names[9]].unlink()
+    image(names[9]).unlink()
+    label[names[9]].unlink()
     expected[13]["group_id"] = expected[10]["group_id"]
     expected[14]["split"] = "train"
     shutil.copy(IMAGES / names[1], root / "valid" / "images" / names[11])   # same name, another picture

@@ -4,6 +4,7 @@ python annotations/cvat_push.py auto lab/auto_yolo.json      python roboflow_too
 """
 import sys
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -18,7 +19,7 @@ if __name__ == "__main__":
     keep = [k for k, v in model.names.items() if v == "person"]
     out = {}
     for n in files:
-        r = model.predict(str(IMAGES / n), conf=0.25, iou=0.7, max_det=300, classes=keep, device="cpu", verbose=False)[0]
-        out[n] = [{"label": "person", "box": [x1, y1, x2 - x1, y2 - y1]} for x1, y1, x2, y2 in r.boxes.xyxy.tolist()]
+        found: Any = model.predict(str(IMAGES / n), conf=0.25, iou=0.7, max_det=300, classes=keep, device="cpu", verbose=False)
+        out[n] = [{"label": "person", "box": [x1, y1, x2 - x1, y2 - y1]} for x1, y1, x2, y2 in found[0].boxes.xyxy.tolist()]
     write_coco("lab/auto_yolo.json", out)
     print(f"lab/auto_yolo.json: {sum(map(len, out.values()))} boxes in {len(out)} images")

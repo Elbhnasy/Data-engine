@@ -51,7 +51,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["baseline", "train"])
     p.add_argument("data", nargs="?", default="exports/yolo_gt/data.yaml")
-    p.add_argument("--epochs", type=int, default=3), p.add_argument("--imgsz", type=int, default=640)
+    p.add_argument("--epochs", type=int, default=3)
+    p.add_argument("--imgsz", type=int, default=640)
     o = p.parse_args()
     import ultralytics
     from ultralytics import YOLO

@@ -64,7 +64,7 @@ def log_data(mlflow, root):
         df, found[context] = table(root, split), digest(root, split)
         data = mlflow.data.from_pandas(df, source=str(root), name=f"{Path(root).name}-{split}", digest=found[context])
         mlflow.log_input(data, context=context)
-        mlflow.log_metrics({f"data.{split}_images": len(df), f"data.{split}_boxes": int(df["boxes"].sum())})
+        mlflow.log_metrics({f"data.{split}_images": len(df), f"data.{split}_boxes": sum(int(n) for n in df["boxes"])})
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
     mlflow.set_tags({"dataset": Path(root).name, "dataset_digest": found["training"], "exam_digest": found["evaluation"],
                      "code_commit": commit or "none"})
@@ -93,7 +93,8 @@ def baseline(root, imgsz):
     from training.u_train import WEIGHTS
     mlflow = setup()
     with mlflow.start_run(run_name=f"baseline-{Path(root).name}", tags={"kind": "baseline"}) as run:
-        log_data(mlflow, root), config(mlflow, 0, imgsz, "none")
+        log_data(mlflow, root)
+        config(mlflow, 0, imgsz, "none")
         print(run.info.run_id, result(mlflow, YOLO(WEIGHTS), root, imgsz))
 
 
@@ -104,7 +105,8 @@ def train(root, epochs, imgsz, seeds):
         name = f"{Path(root).name}-s{seed}"
         # Ultralytics logs its epoch metrics and weights into the run that is already open
         with mlflow.start_run(run_name=name, tags={"kind": "train"}) as run:
-            log_data(mlflow, root), config(mlflow, epochs, imgsz, seed)
+            log_data(mlflow, root)
+            config(mlflow, epochs, imgsz, seed)
             print(name, run.info.run_id, result(mlflow, fit(Path(root) / "data.yaml", epochs, imgsz, seed, name), root, imgsz))
 
 
@@ -172,13 +174,14 @@ def compare(old, new):
 
 
 def failures(old, new):
+    from mlflow.artifacts import download_artifacts
     mlflow = setup()
 
     def worst(root):
         count = {}
         runs = runs_of(mlflow, root)
         for r in runs:
-            f = mlflow.artifacts.download_artifacts(run_id=r.info.run_id, artifact_path="errors/u_errors.csv", dst_path="lab/mltmp")
+            f = download_artifacts(run_id=r.info.run_id, artifact_path="errors/u_errors.csv", dst_path="lab/mltmp")
             for row in read_csv(f):
                 count[row["image"]] = count.get(row["image"], 0) + (int(row["missed"]) + int(row["extra"])) / len(runs)
         return count
@@ -193,8 +196,12 @@ def failures(old, new):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["baseline", "train", "dataset", "compare", "failures", "ui"])
-    p.add_argument("data", nargs="*"), p.add_argument("--epochs", type=int, default=3), p.add_argument("--imgsz", type=int, default=320)
-    p.add_argument("--seeds", type=int, nargs="+", default=[0]), p.add_argument("--parent"), p.add_argument("--files", nargs="*", default=[])
+    p.add_argument("data", nargs="*")
+    p.add_argument("--epochs", type=int, default=3)
+    p.add_argument("--imgsz", type=int, default=320)
+    p.add_argument("--seeds", type=int, nargs="+", default=[0])
+    p.add_argument("--parent")
+    p.add_argument("--files", nargs="*", default=[])
     o = p.parse_args()
     if o.command == "ui":
         print(f"python -m mlflow ui --backend-store-uri {STORE} --port 5000")
