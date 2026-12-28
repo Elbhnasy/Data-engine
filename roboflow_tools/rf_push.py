@@ -17,7 +17,7 @@ if __name__ == "__main__" and not __package__:
 
 from pipeline.adapters import load
 from pipeline.lib import IMAGES, persons, read_csv, read_json, write_json
-from roboflow_tools.rf_common import connect, redact, with_retry
+from roboflow_tools.rf_common import connect, redact, sdk_errors, with_retry
 
 LEDGER = Path("rf-ledger.json")
 
@@ -85,7 +85,7 @@ def send(project, rows, batch, ledger, prediction=False, overwrite=False, fail_a
                 reply = with_retry(lambda: project.single_upload(
                     image_path=str(IMAGES / r["image"]), split=r["split"], batch_name=batch, tag_names=[batch],
                     metadata=r["metadata"], **args))
-        except Exception as e:  # one bad image must not hide the others; it stays out of the ledger
+        except sdk_errors() as e:  # one bad image must not hide the others; it stays out of the ledger
             count["failed"] += 1
             print(f"  FAILED {r['image']}: {redact(e)}")
             continue

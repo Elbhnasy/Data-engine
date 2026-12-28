@@ -25,10 +25,23 @@ def redact(text):
     return str(text).replace(key, "***") if key else str(text)
 
 
-def workspace():
+def sdk_errors():
+    """What a failed SDK call can raise. OSError covers every network error from requests, and unreadable files."""
+    if offline():
+        from roboflow_tools.rf_offline import Error as ApiError
+    else:
+        from roboflow.adapters.rfapi import RoboflowError as ApiError
+    return ApiError, OSError, RuntimeError, ValueError, LookupError
+
+
+def check_settings():
     missing = [k for k in ("ROBOFLOW_API_KEY", "RF_WORKSPACE", "RF_PROJECT") if not os.environ.get(k)]
     if missing:
         raise SystemExit(f"set {', '.join(missing)} first, or use: export RF_OFFLINE=1")
+
+
+def workspace():
+    check_settings()
     from roboflow import Roboflow
     return Roboflow(api_key=os.environ["ROBOFLOW_API_KEY"]).workspace(os.environ["RF_WORKSPACE"])
 
@@ -38,9 +51,10 @@ def connect():
         from roboflow_tools.rf_offline import OfflineProject
         project = OfflineProject()
     else:
+        check_settings()
         try:
             project = workspace().project(os.environ["RF_PROJECT"])
-        except Exception as e:  # the SDK raises RuntimeError with the raw server reply
+        except sdk_errors() as e:  # the message can hold the raw server reply, or the key
             raise SystemExit(redact(f"cannot open the project: {e}"))
     if project.public:
         raise SystemExit("STOPPED: this project is PUBLIC. Make it private first. Nothing was sent.")

@@ -67,6 +67,8 @@ def yolo_rows(text):
 def validate(root, classes):
     import yaml
     from PIL import Image
+    # Pillow has no common base error: a damaged file can raise any of these, depending on its format
+    unreadable = (OSError, ValueError, SyntaxError, TypeError, ArithmeticError, LookupError, EOFError, Image.DecompressionBombError)
     root, out = Path(root), []
     say = lambda check, file, detail: out.append({"check": check, "file": str(file), "detail": detail, "fix": FIX[check]})
     names = yaml.safe_load((root / "data.yaml").read_text(encoding="utf-8"))["names"]
@@ -82,7 +84,7 @@ def validate(root, classes):
         try:
             with Image.open(p) as im:
                 im.load()
-        except Exception as e:
+        except unreadable as e:
             say("corrupt_image", p.relative_to(root), type(e).__name__)
         label = root / split / "labels" / (p.stem + ".txt")
         if not label.exists():
